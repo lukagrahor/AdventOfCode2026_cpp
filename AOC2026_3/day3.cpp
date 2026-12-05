@@ -4,9 +4,11 @@
 #include <string>
 #include <tuple>
 #include <chrono>
+#include <cmath>
 
 void findSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<int, int> rowStartingIndexes);
 void findAllSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<int, int> rowStartingIndexes);
+bool findVertice(std::vector<std::tuple<int, int>> treeCoordinates, int indexOfDesiredRow, int desiredRow, int desiredCol);
 
 int main() {
 	std::vector<std::tuple<int, int>> treeCoordinates;
@@ -54,7 +56,8 @@ int main() {
 	*/
 
 	auto tStart = std::chrono::steady_clock::now();
-	findSquares(treeCoordinates, rowStartingIndexes);
+	//findSquares(treeCoordinates, rowStartingIndexes);
+	findAllSquares(treeCoordinates, rowStartingIndexes);
 	auto tEnd = std::chrono::steady_clock::now();
 	double ms = std::chrono::duration<double, std::milli>(tEnd - tStart).count();
 	printf("Time taken for findSquares: %.3fms\n", ms);
@@ -144,6 +147,7 @@ void findAllSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<
 	// otherwise the square is tilted to the left, add the y distance
 	// do the same for the 4th vertice, use the partner and add y distance when you sustract
 	// from the 3rd
+	// for the 3rd and 4th vertice search in the rows after the 2nd vertice
 
 	int squareCount = 0;
 	std::tuple<int, int> currentTree;
@@ -157,45 +161,55 @@ void findAllSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<
 
 		int partnerIndex = -1;
 
-		// run it only for the first time for each tree
 		for (int j = i + 1; j < treeCoordinates.size(); j++) {
 			int nextRow = std::get<0>(treeCoordinates[j]);
-
-			// rows are in order, so no later tree can match
-			if (nextRow != row) {
-				break;
-			}
 
 			partnerTree = treeCoordinates[j];
 			partnerIndex = j;
 
 			//std::cout << "Partner tree - Row: " << std::get<0>(partnerTree) << " Col: " << std::get<1>(partnerTree) << std::endl;
 
-			// Use the distance between partners to find the row where the next two points will be
-			// this works because we are searching for an unrotated square
-			int partnerDistance = std::get<1>(partnerTree) - col;
-			int desiredRow = row + partnerDistance;
+			int partnerRow = std::get<0>(partnerTree);
+			int partnerCol = std::get<1>(partnerTree);
 
-			auto it = rowStartingIndexes.find(desiredRow);
+			int partnerDistanceX = partnerCol - col;// if the second vertice is left of the first, the distance will be negative
+			int partnerDistanceY = partnerRow - row;
+			int sign = std::signbit(partnerDistanceX) * -1;
+			partnerDistanceX = abs(partnerDistanceX);
+
+			int desiredRow1 = row + partnerDistanceX;
+			int desiredRow2 = partnerRow + partnerDistanceX;
+
+			auto it = rowStartingIndexes.find(desiredRow1);
 			if (it == rowStartingIndexes.end()) continue; // there aro no trees in that row
-			int indexOfDesiredRow = rowStartingIndexes[desiredRow];
+			int indexOfDesiredRow1 = rowStartingIndexes[desiredRow1];
 
-			int count = 0;
-			for (int j = indexOfDesiredRow; j < treeCoordinates.size(); j++) {
-				int nextRow, nextCol;
-				std::tie(nextRow, nextCol) = treeCoordinates[j];
-				if (nextRow != desiredRow) {
-					break;
-				}
-				if (nextCol == col || nextCol == std::get<1>(partnerTree)) {
-					count++;
-					if (count == 2) {
-						squareCount++;
-						break;
-					}
-				}
-			}
+			it = rowStartingIndexes.find(desiredRow2);
+			if (it == rowStartingIndexes.end()) continue; // there aro no trees in that row
+			int indexOfDesiredRow2 = rowStartingIndexes[desiredRow2];
+
+			int desiredCol1 = col + (-sign) * partnerDistanceY;
+			int desiredCol2 = partnerCol + (-sign) * partnerDistanceY;
+
+			if (!findVertice(treeCoordinates, indexOfDesiredRow1, desiredRow1, desiredCol1)) continue;
+			if (!findVertice(treeCoordinates, indexOfDesiredRow2, desiredRow2, desiredCol2)) continue;
+
+			squareCount++;
 		}
 	}
 	std::cout << "Square count: " << squareCount << std::endl;
+}
+
+bool findVertice(std::vector<std::tuple<int, int>> treeCoordinates, int indexOfDesiredRow, int desiredRow, int desiredCol) {
+	for (int j = indexOfDesiredRow; j < treeCoordinates.size(); j++) {
+		int nextRow, nextCol;
+		std::tie(nextRow, nextCol) = treeCoordinates[j];
+		if (nextRow != desiredRow) {
+			break;
+		}
+		if (nextCol == desiredCol) {
+			return true;
+		}
+	}
+	return false;
 }
