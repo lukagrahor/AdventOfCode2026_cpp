@@ -135,6 +135,16 @@ void findAllSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<
 	// first find a partner, save the distance - don't skip a vertice if there are no more vertices in teh same row
 	// then find the next vertice on the same distance from each of the first two vertices
 
+	// x and y distance between partners
+	// x distance tells us the size of edges
+	// to get the 3rd vertice add the x distance to the y of the first vertice
+	// the y distance is used to get the x of the 3rd vertice
+	// if the x of the first is smaller than the seconds, then the sqaure is tilted to the right
+	// in this case subtract the y distance from x
+	// otherwise the square is tilted to the left, add the y distance
+	// do the same for the 4th vertice, use the partner and add y distance when you sustract
+	// from the 3rd
+
 	int squareCount = 0;
 	std::tuple<int, int> currentTree;
 	std::tuple<int, int> partnerTree;
