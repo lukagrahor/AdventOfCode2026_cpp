@@ -127,7 +127,13 @@ void findSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<int
 void findAllSquares(std::vector<std::tuple<int, int>> treeCoordinates, std::map<int, int> rowStartingIndexes) {
 	// identifiying a square - 2 values that match the row number (0, 3), (0, 5)
 	// and 2 numbers that match a row number but also the col numbers of the other two (2, 3), (2, 5)
-	// identifying a rotated square
+	// identifying a rotated squares
+	// variation 1: (0, 1), (1, 4), (3, 0), (4, 3)
+	// variation 2: (0, 2), (2, 0), (2, 4), (4, 2)
+	// variation 3: (0, 4), (2, 0), (4, 6), (6, 2)
+	// with each vertice check for each variation - probably very slow
+	// first find a partner, save the distance - don't skip a vertice if there are no more vertices in teh same row
+	// then find the next vertice on the same distance from each of the first two vertices
 
 	int squareCount = 0;
 	std::tuple<int, int> currentTree;
