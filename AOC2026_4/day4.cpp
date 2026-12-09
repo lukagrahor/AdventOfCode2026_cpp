@@ -30,8 +30,8 @@ int main() {
 // if a barcode is ?, you can pick any letter - use one that makes the program short
 void findShortestProgram(std::map<int, std::string> barcodes) {
 	int totalCount = 0;
-	std::vector<char> program;
 	for (int i = 0; i < barcodes.size(); i++) {
+		std::vector<char> program;
 		std::string barcode = barcodes[i];
 		std::printf("Row: %i, barcodes: ", i);
 		std::cout << barcode << std::endl;
@@ -50,9 +50,9 @@ void findShortestProgram(std::map<int, std::string> barcodes) {
 		}
 		std::cout << std::endl;
 
-		if (symbols.size() == 1) {
+		if (symbols.size() == 1 || symbols.size() == 0) {
 			totalCount++;
-			std::printf("count: %i", 1);
+			std::printf("count: %i \n", 1);
 			continue;
 		}
 
@@ -73,23 +73,36 @@ void findShortestProgram(std::map<int, std::string> barcodes) {
 		// I don't need to insert a symbol for every ?, but only for one that
 		// I think marks the end of the pattern
 		// Use the solution for no ? symbols and add the ? symbol detection to it
+		// add ? to the program as well
+		// figure out where the last symbol in the sequence is
+		// when you come to a ?, try test if the program is complete
 
 		for (int j = 0; j < barcode.size(); j++) {
 			char symbol = barcode[j];
-			std::printf("Index: %i, symbol: %c \n", j, symbol);
-			if (program.size() != 0 && symbol == program[0]) {
-				std::printf("Found possible start of next pattern, symbol: %c\n", symbol);
+			//std::printf("Index: %i, symbol: %c \n", j, symbol);
+			if (program.size() != 0 && (symbol == program[0] || symbol == '?')) {
+				//std::printf("Found possible start of next pattern, symbol: %c\n", symbol);
 				//check if the current program works for this barcode
 				int index = 1;
 				int nextJ = j + 1;
 				bool programDone = true;
 				if (program.size() < 2)  index = 0;
+				//std::printf("nextJ: %i\n", nextJ);
+				//std::printf("barcode.size(): %i\n", (int)barcode.size());
+				std::vector<char> oldProgram = program;
 				for (int k = nextJ; k < barcode.size(); k++) {
-					std::printf("barcode[k]: %c, program[index]: %c\n", barcode[k], program[index]);
+					//std::printf("program.size(): %i, index: %i", (int)program.size(), index);
+					//std::printf("barcode[k]: %c, program[index]: %c\n", barcode[k], program[index]);
 					if (barcode[k] != program[index]) {
-						std::printf("program is not done\n");
-						programDone = false;
-						break;
+						if (program[index] == '?' && barcode[k] != '?') {
+							program[index] = barcode[k];
+						}
+						else if (program[index] != '?' && barcode[k] != '?') {
+							program = oldProgram; // reset the transformed symbols back to ?
+							//std::printf("program is not done\n");
+							programDone = false;
+							break;
+						}
 					}
 					index++;
 					if (index >= program.size()) index = 0;
@@ -98,9 +111,15 @@ void findShortestProgram(std::map<int, std::string> barcodes) {
 			}
 			program.push_back(symbol);
 		}
+
+		std::cout << "Program: " << std::endl;
 		for (auto i : program) {
 			std::cout << i;
 		}
 		std::cout << std::endl;
+		std::cout << "Program.size(): " << program.size() << std::endl;
+		totalCount += program.size();
 	}
+
+	std::printf("totalCount: %i \n", totalCount);
 }
