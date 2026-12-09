@@ -1,6 +1,7 @@
 #include <iostream>
 #include <map>
 #include <vector>
+#include <set>
 #include <chrono>
 
 void findShortestProgram(std::map<int, std::string> barcodes);
@@ -28,14 +29,78 @@ int main() {
 // find the shortest sequence in a given barcode
 // if a barcode is ?, you can pick any letter - use one that makes the program short
 void findShortestProgram(std::map<int, std::string> barcodes) {
+	int totalCount = 0;
 	std::vector<char> program;
 	for (int i = 0; i < barcodes.size(); i++) {
 		std::string barcode = barcodes[i];
 		std::printf("Row: %i, barcodes: ", i);
 		std::cout << barcode << std::endl;
+
+		// for codes with ? symbols
+		// first get all of the symbols that can be used for the current code
+
+		std::set<char> symbols;
+		for (int j = 0; j < barcode.size(); j++) {
+			symbols.insert(barcode[j]);
+		}
+
+		std::printf("Symbols: ");
+		for (auto i : symbols) {
+			if (i != '?') std::cout << i;
+		}
+		std::cout << std::endl;
+
+		if (symbols.size() == 1) {
+			totalCount++;
+			std::printf("count: %i", 1);
+			continue;
+		}
+
+		// for codes without ? symbols
+		// go through the symbols, keep adding the current symbol into the program vector
+		// if the current symbol is the same as the first in the program, stop adding
+		// and check if the curent program can cover the whole barcode
+		// if yes, the program is finished, if no add the symbol and continue
+
+		// the number of non-redacted symbols hints us what kind of pattern to build
+		// 1 symbol --> full string that one symbol
+		// 2 symbols --> just repeat the two symbols
+		
+		// take into account if the symbol is on odd or even index
+		// there are multiple different optimal programs for almost every barcode
+		// don't search for a specific program, but how many symbols do you need to
+		// write the shortest program that works for a specific barcode
+		// I don't need to insert a symbol for every ?, but only for one that
+		// I think marks the end of the pattern
+		// Use the solution for no ? symbols and add the ? symbol detection to it
+
 		for (int j = 0; j < barcode.size(); j++) {
 			char symbol = barcode[j];
 			std::printf("Index: %i, symbol: %c \n", j, symbol);
+			if (program.size() != 0 && symbol == program[0]) {
+				std::printf("Found possible start of next pattern, symbol: %c\n", symbol);
+				//check if the current program works for this barcode
+				int index = 1;
+				int nextJ = j + 1;
+				bool programDone = true;
+				if (program.size() < 2)  index = 0;
+				for (int k = nextJ; k < barcode.size(); k++) {
+					std::printf("barcode[k]: %c, program[index]: %c\n", barcode[k], program[index]);
+					if (barcode[k] != program[index]) {
+						std::printf("program is not done\n");
+						programDone = false;
+						break;
+					}
+					index++;
+					if (index >= program.size()) index = 0;
+				}
+				if (programDone) break;
+			}
+			program.push_back(symbol);
 		}
+		for (auto i : program) {
+			std::cout << i;
+		}
+		std::cout << std::endl;
 	}
 }
